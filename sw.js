@@ -1,5 +1,5 @@
-const CACHE='liv-v31-fix2';
-const assets=['./','./index.html','./app.js','./hub.js','./photos.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE='liv-v40';
+const assets=['./','./index.html','./app.js','./hub.js','./photos.js?v=4','./v4.js?v=4','./hub.js?v=4','./app.js?v=4','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(assets.map(x=>c.add(new Request(x,{cache:'reload'}))))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('liv-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(e.request,{cache:'no-cache'});if(r.ok){await c.put(e.request,r.clone());return r;}throw Error('Network response');}catch(err){const hit=await c.match(e.request,{ignoreSearch:true});if(hit)return hit;if(e.request.mode==='navigate'){const page=await c.match('./index.html');if(page)return page;}return Response.error();}})());});
